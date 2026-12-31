@@ -98,14 +98,15 @@ export class SyncEngine {
     if (!path) return false;
     const normalized = normalizePath(path);
 
-    // Strict check: NEVER sync any hidden file or folder (e.g. configDir, .git, .trash, .smart-env)
-    const configDir = this.app.vault.configDir ? normalizePath(this.app.vault.configDir) : '.obsidian';
+    // Strict check: NEVER sync any hidden file/folder or Obsidian's configured configDir
+    const configDir = this.app.vault.configDir ? normalizePath(this.app.vault.configDir) : '';
     if (
       normalized.startsWith('.') ||
       normalized.includes('/.') ||
-      normalized === configDir ||
-      normalized.startsWith(configDir + '/') ||
-      normalized.includes('/' + configDir + '/')
+      (configDir.length > 0 &&
+        (normalized === configDir ||
+          normalized.startsWith(configDir + '/') ||
+          normalized.includes('/' + configDir + '/')))
     ) {
       return false;
     }

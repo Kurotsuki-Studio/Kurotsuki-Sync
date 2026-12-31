@@ -1,4 +1,4 @@
-import { ItemView, WorkspaceLeaf } from 'obsidian';
+import { ItemView, Notice, TFile, WorkspaceLeaf } from 'obsidian';
 import type KurotsukiSyncPlugin from '../main';
 import { PeerAwarenessState } from '../types';
 import { normalizePath } from '../utils';
@@ -175,8 +175,14 @@ export class KurotsukiPeerSidebarView extends ItemView {
 
       fileLink.onclick = async (e) => {
         e.preventDefault();
-        if (cleanPeerFile) {
-          await this.app.workspace.openLinkText(cleanPeerFile, '', false);
+        if (!cleanPeerFile) return;
+        const existingFile = this.app.vault.getAbstractFileByPath(cleanPeerFile);
+        if (existingFile instanceof TFile) {
+          await this.app.workspace.getLeaf(false).openFile(existingFile);
+        } else {
+          // Avoid Obsidian 1.16+ openLinkText auto-creating a templated note before sync arrives
+          this.plugin.wsClient.send({ type: 'doc_request', path: cleanPeerFile });
+          new Notice(`⏳ Synchronisation de "${cleanPeerFile}" en cours…`);
         }
       };
 
